@@ -5,9 +5,9 @@
   },
   "opencode": {
     "repository": "https://github.com/anomalyco/opencode",
-    "version": "2.1.4",
-    "commit": "4b83402a293c3d018216bbf75815175e32f3a16c",
-    "channel": "beta"
+    "version": "2.2.7",
+    "commit": "fedc6f208aa2bd54c1019227214568083f6380ad",
+    "channel": "pinned"
   },
   "android_port": {
     "repository": "https://github.com/bd-loser/opencode-bionic",
@@ -18,8 +18,8 @@
     "sha256": "ea2aeba8819e517db711f8c32369e89e7c52cee73e07930ff91185e1ab93f4f3"
   },
   "runtime": {
-    "url": "https://github.com/bd-loser/opencode-bionic/releases/download/v2.1.4-beta.4b83402a/opencode_2.1.4-beta.4b83402a_aarch64.deb",
-    "sha256": "57f30cd2288bfa6f454a4c98bf35da823e21877e38ad25fae5ecb6e1f447bed9",
-    "binary_sha256": "066eedd9e883d243d4da66d2495d68f7329185df64883acbe3e3389437e6c2de"
+    "url": "https://github.com/bd-loser/opencode-bionic/releases/download/v2.2.7/opencode_2.2.7_aarch64.deb",
+    "sha256": "7d91945617ab53bb15344056779cccb6bcd0ab54ef329e1cc339a56898b51ccf",
+    "binary_sha256": "a84b605e7b6c6b3c264285c4b4d07dad3da106d3a0a13acd4a9576683d992f2e"
   }
 }
