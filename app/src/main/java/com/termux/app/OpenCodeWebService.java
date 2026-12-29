@@ -280,7 +280,7 @@ public final class OpenCodeWebService extends Service {
         try {
             JSONObject info = new JSONObject(request(this, "/api/info", 16384));
             String version = info.optString("version");
-            if (!version.startsWith("2.1.4")) return false;
+            if (!version.startsWith("2.2.7")) return false;
             engineVersion = version;
             enginePid = info.optInt("pid", 0);
             lastHealthy = SystemClock.elapsedRealtime();
