@@ -45,6 +45,7 @@ def prepare(cache):
     lock = json.loads((ROOT / 'runtime/lock.json').read_text())
     bootstrap = fetch(lock['bootstrap'], cache / 'bootstrap-aarch64.zip')
     package = fetch(lock['runtime'], cache / 'opencode.deb')
+    pty = fetch(lock['opencode_pty'], cache / 'opencode-pty')
     binary = cache / 'opencode'
     if not binary.exists() or sha256(binary) != lock['runtime']['binary_sha256']:
         proc = subprocess.Popen(['dpkg-deb', '--fsys-tarfile', str(package)], stdout=subprocess.PIPE)
@@ -70,6 +71,7 @@ def prepare(cache):
     destination = ROOT / 'app/src/main/cpp/bootstrap-aarch64.zip'
     additions = {
         'bin/opencode-android-session': ROOT / 'runtime/opencode-android-session',
+        'bin/opencode-pty': pty,
         'share/opencode-android/lock.json': ROOT / 'runtime/lock.json',
     }
     with tempfile.NamedTemporaryFile(dir=destination.parent, suffix='.zip', delete=False) as temp:
