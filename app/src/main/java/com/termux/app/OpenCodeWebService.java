@@ -51,6 +51,7 @@ public final class OpenCodeWebService extends Service {
     static volatile long lastHealthy;
     static volatile int activeSessions = -1;
     private volatile int enginePid;
+    private int crashRestarts;
     static final String PROTECTION = "com.termux.OPENCODE_BACKGROUND_PROTECTION";
 
     private synchronized void protectBackground() {
@@ -233,6 +234,7 @@ public final class OpenCodeWebService extends Service {
                     android.app.ActivityManager.MemoryInfo memory = new android.app.ActivityManager.MemoryInfo();
                     getSystemService(android.app.ActivityManager.class).getMemoryInfo(memory);
                     detail += "\\nAndroid memory at exit: " + (memory.availMem / (1024 * 1024)) + " MB available; low-memory=" + memory.lowMemory + ". The process was SIGKILLed (often Android memory pressure).";
+                    scheduleRecovery();
                 }
             }
         } catch (Exception error) {
@@ -245,6 +247,25 @@ public final class OpenCodeWebService extends Service {
             }
             if (stopping) state = "stopped";
         }
+    }
+
+    /** Retry a SIGKILL only a small number of times, after allowing Android to reclaim memory. */
+    private void scheduleRecovery() {
+        if (crashRestarts >= 2 || stopping) return;
+        int attempt = ++crashRestarts;
+        detail += "\\nAutomatic recovery attempt " + attempt + "/2 scheduled in 20 seconds.";
+        foreground();
+        new android.os.Handler(getMainLooper()).postDelayed(() -> {
+            synchronized (OpenCodeWebService.this) {
+                if (stopping || !"error".equals(state)) return;
+                if (worker != null && worker.isAlive()) return;
+                state = "starting";
+                detail = "Restarting OpenCode after an unexpected process kill…";
+                foreground();
+                worker = new Thread(this::runEngine, "opencode-local-engine-recovery");
+                worker.start();
+            }
+        }, 20_000);
     }
 
     private static boolean alive(Process process) {
