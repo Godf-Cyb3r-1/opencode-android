@@ -233,7 +233,7 @@ public final class OpenCodeWebService extends Service {
                 if (code == 137) {
                     android.app.ActivityManager.MemoryInfo memory = new android.app.ActivityManager.MemoryInfo();
                     getSystemService(android.app.ActivityManager.class).getMemoryInfo(memory);
-                    detail += "\\nAndroid memory at exit: " + (memory.availMem / (1024 * 1024)) + " MB available; low-memory=" + memory.lowMemory + ". The process was SIGKILLed (often Android memory pressure).";
+                    detail += "\nAndroid memory at exit: " + (memory.availMem / (1024 * 1024)) + " MB available; low-memory=" + memory.lowMemory + ". The process was SIGKILLed (often Android memory pressure).";
                     scheduleRecovery();
                 }
             }
@@ -253,7 +253,7 @@ public final class OpenCodeWebService extends Service {
     private void scheduleRecovery() {
         if (crashRestarts >= 2 || stopping) return;
         int attempt = ++crashRestarts;
-        detail += "\\nAutomatic recovery attempt " + attempt + "/2 scheduled in 20 seconds.";
+        detail += "\nAutomatic recovery attempt " + attempt + "/2 scheduled in 20 seconds.";
         foreground();
         new android.os.Handler(getMainLooper()).postDelayed(() -> {
             synchronized (OpenCodeWebService.this) {
