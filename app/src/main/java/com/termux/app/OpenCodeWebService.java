@@ -204,6 +204,8 @@ public final class OpenCodeWebService extends Service {
             env.put("OPENCODE_PASSWORD", preferences(this).getString("password", ""));
             env.put("OPENCODE_DISABLE_FFF", "1");
             env.put("OPENCODE_DISABLE_CHANNEL_DB", "1");
+            env.put("OPENCODE_PTY_BIN", PREFIX + "/bin/opencode-pty");
+            env.put("OPENCODE_PTY_SOCKET_DIR", getFilesDir().getAbsolutePath() + "/opencode-pty");
             env.put("OPENCODE_SERVER_USERNAME", "opencode");
             env.put("OPENCODE_SERVER_PASSWORD", preferences(this).getString("password", ""));
             synchronized (this) {
@@ -227,6 +229,11 @@ public final class OpenCodeWebService extends Service {
             if (!stopping) {
                 state = "error";
                 detail = getString(R.string.oc_engine_exit, code);
+                if (code == 137) {
+                    android.app.ActivityManager.MemoryInfo memory = new android.app.ActivityManager.MemoryInfo();
+                    getSystemService(android.app.ActivityManager.class).getMemoryInfo(memory);
+                    detail += "\\nAndroid memory at exit: " + (memory.availMem / (1024 * 1024)) + " MB available; low-memory=" + memory.lowMemory + ". The process was SIGKILLed (often Android memory pressure).";
+                }
             }
         } catch (Exception error) {
             if (!stopping) { state = "error"; detail = error.getMessage() == null ? error.getClass().getSimpleName() : error.getMessage(); }
