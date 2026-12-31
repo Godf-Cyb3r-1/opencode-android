@@ -21,6 +21,16 @@ final class OpenCodeRuntime {
             manifest = new JSONObject(out.toString("UTF-8"));
         }
         File binary = new File(OpenCodeWebService.PREFIX, "bin/opencode");
+        File pty = new File(OpenCodeWebService.PREFIX, "bin/opencode-pty");
+        String ptyHash = manifest.getString("pty_sha256");
+        long ptySize = manifest.getLong("pty_size");
+        // Bootstrap extraction is skipped on upgrades. Install this helper independently so
+        // existing users receive it without wiping or replacing their Termux prefix.
+        if (pty.length() != ptySize || !pty.canExecute() || !EnginePayload.sha256(pty).equals(ptyHash)) {
+            try (InputStream payload = context.getAssets().open("engine/opencode-pty.payload")) {
+                EnginePayload.install(payload, pty, ptyHash, ptySize);
+            }
+        }
         String hash = manifest.getString("sha256");
         long size = manifest.getLong("size");
         if (binary.length() == size && binary.canExecute() && EnginePayload.sha256(binary).equals(hash)) return;
