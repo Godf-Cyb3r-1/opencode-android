@@ -41,6 +41,19 @@ jobs:
           repository: anomalyco/opencode
           ref: fedc6f208aa2bd54c1019227214568083f6380ad
           path: opencode-source
+      - name: Enable /btw on Android narrow layouts
+        working-directory: opencode-source
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          path = Path("packages/gui-plugins/src/btw/renderer.tsx")
+          source = path.read_text()
+          old = "enabled: !layout.narrow() && mounted(),"
+          new = "enabled: mounted(),"
+          if old not in source:
+              raise SystemExit("Expected upstream /btw mobile restriction was not found; refusing an unverified patch")
+          path.write_text(source.replace(old, new, 1))
+          PY
       - name: Install Bun
         uses: oven-sh/setup-bun@v2
         with:
