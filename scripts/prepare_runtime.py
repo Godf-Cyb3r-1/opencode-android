@@ -67,7 +67,18 @@ def prepare(cache):
     with (payload / 'opencode.payload').open('wb') as raw, gzip.GzipFile(fileobj=raw, mode='wb', mtime=0, compresslevel=6) as out, binary.open('rb') as source:
         while block := source.read(1024 * 1024): out.write(block)
     (payload / 'opencode.gz').unlink(missing_ok=True)
-    (payload / 'manifest.json').write_text(json.dumps({'version': lock['opencode']['version'], 'commit': lock['opencode']['commit'], 'sha256': lock['runtime']['binary_sha256'], 'size': binary.stat().st_size}, indent=2) + '\n')
+    pty_payload = payload / 'opencode-pty.payload'
+    with pty_payload.open('wb') as raw, gzip.GzipFile(fileobj=raw, mode='wb', mtime=0, compresslevel=6) as out, pty.open('rb') as source:
+        while block := source.read(1024 * 1024): out.write(block)
+    (payload / 'manifest.json').write_text(json.dumps({
+        'version': lock['opencode']['version'],
+        'commit': lock['opencode']['commit'],
+        'sha256': lock['runtime']['binary_sha256'],
+        'size': binary.stat().st_size,
+        'pty_sha256': lock['opencode_pty']['sha256'],
+        'pty_size': pty.stat().st_size,
+        'pty_version': lock['opencode_pty']['version'],
+    }, indent=2) + '\n')
     destination = ROOT / 'app/src/main/cpp/bootstrap-aarch64.zip'
     additions = {
         'bin/opencode-android-session': ROOT / 'runtime/opencode-android-session',
