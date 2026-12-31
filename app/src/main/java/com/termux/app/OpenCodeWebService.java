@@ -205,8 +205,11 @@ public final class OpenCodeWebService extends Service {
             env.put("OPENCODE_PASSWORD", preferences(this).getString("password", ""));
             env.put("OPENCODE_DISABLE_FFF", "1");
             env.put("OPENCODE_DISABLE_CHANNEL_DB", "1");
+            File ptySocketDir = new File(getFilesDir(), "opencode-pty");
+            if (!ptySocketDir.isDirectory() && !ptySocketDir.mkdirs())
+                throw new java.io.IOException("Cannot create persistent PTY socket directory");
             env.put("OPENCODE_PTY_BIN", PREFIX + "/bin/opencode-pty");
-            env.put("OPENCODE_PTY_SOCKET_DIR", getFilesDir().getAbsolutePath() + "/opencode-pty");
+            env.put("OPENCODE_PTY_SOCKET_DIR", ptySocketDir.getAbsolutePath());
             env.put("OPENCODE_SERVER_USERNAME", "opencode");
             env.put("OPENCODE_SERVER_PASSWORD", preferences(this).getString("password", ""));
             synchronized (this) {
