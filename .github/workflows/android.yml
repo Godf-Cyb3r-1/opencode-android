@@ -21,7 +21,7 @@ jobs:
           test -x "$SDKMANAGER"
           yes | "$SDKMANAGER" --licenses >/dev/null || true
           "$SDKMANAGER" 'platforms;android-36' 'build-tools;36.0.0' 'ndk;29.0.14206865'
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@v6
       - run: bash scripts/build.sh
       - run: python3 -m unittest discover -s tests -v
       - run: ./gradlew --no-daemon :app:testDebugUnitTest --tests com.termux.app.EnginePayloadTest
