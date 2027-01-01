@@ -12,12 +12,20 @@ on:
       - '.github/workflows/android.yml'
 permissions:
   contents: read
+concurrency:
+  group: opencode-android-signing-build
+  cancel-in-progress: false
 jobs:
   build:
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
+      - name: Restore persistent Android signing key
+        uses: actions/cache@v4
+        with:
+          path: app/local-debug.jks
+          key: opencode-android-signing-v1
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -73,7 +81,7 @@ jobs:
           bash scripts/build.sh
           mkdir -p dist
           cp app/build/outputs/apk/debug/*.apk dist/opencode-upgraded-0.1.apk
-          zip -qr opencode-upgraded-0.1-source.zip . -x '.git/*' 'opencode-source/*' 'dist/*' 'opencode-upgraded-0.1-source.zip'
+          zip -qr opencode-upgraded-0.1-source.zip . -x '.git/*' 'opencode-source/*' 'dist/*' 'opencode-upgraded-0.1-source.zip' 'app/local-debug.jks'
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
@@ -88,3 +96,7 @@ jobs:
           path: opencode-upgraded-0.1-source.zip
           if-no-files-found: error
           retention-days: 14
+      - name: Verify signing key was generated and retained
+        run: |
+          test -s app/local-debug.jks
+          keytool -list -keystore app/local-debug.jks -storepass android -alias opencode-local >/dev/null
