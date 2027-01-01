@@ -83,14 +83,14 @@ jobs:
           cp app/build/outputs/apk/debug/*.apk dist/opencode-upgraded-0.1.apk
           zip -qr opencode-upgraded-0.1-source.zip . -x '.git/*' 'opencode-source/*' 'dist/*' 'opencode-upgraded-0.1-source.zip' 'app/local-debug.jks'
       - name: Upload APK
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: opencode-upgraded-0.1
           path: dist/opencode-upgraded-0.1.apk
           if-no-files-found: error
           retention-days: 14
       - name: Upload complete source
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: opencode-upgraded-0.1-source
           path: opencode-upgraded-0.1-source.zip
