@@ -22,7 +22,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Restore persistent Android signing key
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: app/local-debug.jks
           key: opencode-android-signing-v1
