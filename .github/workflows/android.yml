@@ -1,9 +1,6 @@
-name: Build OpenCode Local OpenCode 2 APK
+name: Legacy Android build (manual only)
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-  pull_request:
 permissions:
   contents: read
 jobs:
